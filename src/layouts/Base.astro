@@ -54,9 +54,10 @@ const schema = {
       '@type': 'SoftwareApplication',
       '@id': `${site.url}/#app`,
       name: 'Orqis Studio',
+      softwareVersion: site.version,
       applicationCategory: 'DeveloperApplication',
       applicationSubCategory: 'AI assistant',
-      operatingSystem: 'Windows',
+      operatingSystem: 'Windows, Linux, macOS',
       downloadUrl: new URL('/download', site.url).href,
       softwareHelp: `${repo.url}#readme`,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -73,7 +74,7 @@ const schema = {
       '@type': 'SoftwareSourceCode',
       name: 'Orqis',
       codeRepository: repo.url,
-      programmingLanguage: ['TypeScript', 'Python'],
+      programmingLanguage: ['Rust', 'JavaScript'],
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
       author: { '@id': person['@id'] },
     },
@@ -93,7 +94,7 @@ const schema = {
     <link rel="author" href={founder.github} />
     <link rel="me" href={founder.github} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
-    <meta name="keywords" content="local AI, open source AI assistant, AI agents, multi-agent, Ollama, local LLM, offline AI, Windows AI app, voice assistant, local image generation, Orqis, Orquis" />
+    <meta name="keywords" content="local AI, open source AI assistant, Rust, GPUI, AI agents, multi-agent, Ollama, llama.cpp, local LLM, offline AI, Windows AI app, Linux AI app, macOS AI app, voice assistant, local image generation, ONNX Runtime, Orqis, Orquis" />
     {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/icon.png" />

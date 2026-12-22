@@ -5,7 +5,7 @@ import GitHubMark from './GitHubMark.astro';
 import assistantShot from '../assets/guide/assistant.png';
 import { links } from '../config';
 
-const points = ['Free and open source', 'Runs on your own PC', 'Asks before it acts'];
+const points = ['Native Rust & GPUI', 'Free and open source', 'Asks before it acts'];
 ---
 
 <section class="relative overflow-hidden" aria-labelledby="hero-title">
@@ -17,28 +17,28 @@ const points = ['Free and open source', 'Runs on your own PC', 'Asks before it a
   <div class="container-x relative grid items-center gap-14 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-28">
     <div>
       <a
-        href={links.releases}
+        href={links.latestRelease}
         class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-medium text-muted transition-colors hover:text-ink"
       >
-        <span class="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">Early alpha</span>
-        The first Windows build is out
+        <span class="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">V2.0.0</span>
+        Rebuilt in Rust &amp; GPUI — Windows, Linux &amp; macOS
         <Icon name="arrow" size={14} />
       </a>
 
       <h1 id="hero-title" class="mt-6 text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-6xl">
-        An open-source AI assistant that can use your Windows PC
+        An open-source AI workspace that runs on your computer
       </h1>
 
       <p class="lead mt-6 max-w-xl sm:text-xl">
-        Say “Hey Orquis” and ask it to open an app, fill in a form or summarise a browser tab. It
-        reads windows through their controls and screenshots, runs open models on your own GPU, and
-        asks before anything that sends, saves or deletes.
+        Chat with local models, hand multi-step tasks to agent teams, generate images, and say
+        “Hey Orquis” to operate apps and browser tabs. Rebuilt as a fast native Rust &amp; GPUI app
+        with voice and image engines bundled inside.
       </p>
 
       <div class="mt-9 flex flex-wrap gap-3">
         <a href="/download" class="btn btn-primary min-h-12 px-6 text-base">
-          <Icon name="windows" size={18} />
-          Download for Windows
+          <Icon name="download" size={18} />
+          Download V2.0.0
         </a>
         <a href={links.repo} class="btn btn-secondary min-h-12 px-6 text-base" rel="noopener">
           <GitHubMark size={18} />
@@ -46,7 +46,13 @@ const points = ['Free and open source', 'Runs on your own PC', 'Asks before it a
         </a>
       </div>
 
-      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+      <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-faint">
+        <span class="inline-flex items-center gap-1.5"><Icon name="windows" size={13} /> Windows x64 / ARM64</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="linux" size={13} /> Linux x64 / ARM64</span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="apple" size={13} /> macOS 14+ Apple Silicon</span>
+      </p>
+
+      <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
         {
           points.map((p) => (
             <li class="flex items-center gap-2">
@@ -58,16 +64,15 @@ const points = ['Free and open source', 'Runs on your own PC', 'Asks before it a
       </ul>
 
       <p class="mt-6 max-w-xl text-sm text-faint">
-        A local, open-source take on computer-use assistants like OpenAI’s Skydive. It’s slower
-        and earlier, but it runs on Windows today, with no subscription. Chat, agent teams and
-        image generation are built in. <a href="/#faq" class="link">How it compares</a>
+        A local, open-source take on computer-use assistants like OpenAI’s Skydive—running on your
+        own hardware with no subscription. <a href="/#faq" class="link">How it compares</a>
       </p>
     </div>
 
     <figure>
       <Image
         src={assistantShot}
-        alt="Orqis Studio's personal assistant: a Start listening button, the hint to try “Open Notepad” or “Summarize my current browser tab”, and a conversation saved on this device"
+        alt="Orqis Studio's personal assistant: a Start listening button, the hint to try opening an app or summarizing a browser tab, and a conversation saved locally on the device"
         widths={[640, 960, 1280]}
         sizes="(min-width: 1024px) 50vw, 100vw"
         loading="eager"
@@ -75,7 +80,7 @@ const points = ['Free and open source', 'Runs on your own PC', 'Asks before it a
         class="w-full rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_60px_-24px_rgb(0_0_0/0.25)]"
       />
       <figcaption class="mt-3 text-center text-xs text-faint">
-        Screenshot of Orqis Studio. Needs 64-bit Windows, Ollama and, for the default models, an NVIDIA GPU.
+        Orqis Studio UI preview. Requires Ollama (or llama-server) for local LLMs; voice and image runtimes are bundled.
       </figcaption>
     </figure>
   </div>

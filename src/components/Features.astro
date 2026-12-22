@@ -4,33 +4,33 @@ import Icon from './Icon.astro';
 const features = [
   {
     icon: 'chat',
-    title: 'Private chat',
-    text: 'Talk to local models, attach text and code, and pick up saved conversations. Projects keep a folder, instructions and context together.',
+    title: 'Private chat & projects',
+    text: 'Stream Markdown replies from local Ollama or llama.cpp models, attach text and code, and save conversations in local SQLite with project folders and instructions.',
   },
   {
     icon: 'agents',
     title: 'Agent teams',
-    text: 'Describe a task. A planner splits it into steps, specialised agents use tools, and the results land as files.',
+    text: 'Describe a task. A planner builds a validated step DAG, specialized agents use tools, and the results land directly in your connected project folder.',
   },
   {
     icon: 'shield',
     title: 'You stay in control',
-    text: 'Tools allow, ask or deny by permission group. File changes can wait for your approval, and edits are snapshotted.',
+    text: 'Allow, ask, or deny tools by permission group. Destructive actions always wait for approval, and edits keep restorable file snapshots.',
   },
   {
     icon: 'mic',
-    title: 'Voice assistant',
-    text: 'Hands-free voice conversations with wake activation, a floating panel, Windows desktop controls and a browser extension.',
+    title: 'Voice & OS control',
+    text: 'Hands-free local English voice (sherpa-onnx bundled), a floating 410×390 overlay, Chrome/Edge pairing, and native desktop backends for Windows, macOS, and Linux.',
   },
   {
     icon: 'image',
     title: 'Local images',
-    text: 'Generate images on your own GPU with ONNX Runtime and DirectML. Settings are saved in each PNG for reuse.',
+    text: 'Generate SD & SDXL images via the bundled Rust ONNX Runtime worker (DirectML, CoreML, CUDA/CPU) — no Python setup needed. Settings embed in each PNG.',
   },
   {
     icon: 'chip',
-    title: 'Smart model routing',
-    text: 'Each step gets a capable model based on measured speed and memory. Orqis manages GPU budgets for you.',
+    title: 'Adaptive model routing',
+    text: 'Dynamic programming assigns each step to a capable model using measured speeds and switching costs, while managing GPU VRAM budgets automatically.',
   },
 ] as const;
 ---
@@ -39,7 +39,7 @@ const features = [
   <div class="container-x">
     <div class="max-w-2xl">
       <p class="eyebrow">Features</p>
-      <h2 id="features-title" class="section-title mt-3">Everything you need from an AI assistant, on your own hardware</h2>
+      <h2 id="features-title" class="section-title mt-3">Everything you need from an AI workspace, natively on your hardware</h2>
       <a href="/guide" class="link mt-5 inline-flex items-center gap-1.5">
         See how each feature works in the user guide
         <Icon name="arrow" size={16} />
