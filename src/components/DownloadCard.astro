@@ -1,26 +1,41 @@
 ---
-// Shows the newest Windows installer from GitHub Releases.
-// `full` adds the SHA-256 checksum and a release-notes link (used on /download).
+// Shows the latest cross-platform release from GitHub Releases with OS tabs
+// and individual direct downloads for every format (.exe, .msi, .zip, .deb, .rpm, .AppImage, .dmg, .tar.gz).
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import GitHubMark from './GitHubMark.astro';
-import { links } from '../config';
+import { links, platformMeta, type PlatformId } from '../config';
 
 interface Props {
   full?: boolean;
 }
 const { full = false } = Astro.props;
+const tabs: { id: PlatformId; label: string; icon: 'windows' | 'linux' | 'apple' }[] = [
+  { id: 'windows', label: 'Windows', icon: 'windows' },
+  { id: 'linux', label: 'Linux', icon: 'linux' },
+  { id: 'macos', label: 'macOS', icon: 'apple' },
+];
 ---
 
-<div class="card overflow-hidden" data-download-card data-full={full ? '' : undefined} data-state="loading">
+<div
+  class="card overflow-hidden"
+  data-download-card
+  data-full={full ? '' : undefined}
+  data-state="loading"
+  data-platform-meta={JSON.stringify(platformMeta)}
+>
   <div class="flex items-start gap-4 p-6 sm:p-7">
     <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-forest text-white">
       <Logo size={30} />
     </span>
     <div class="min-w-0 flex-1">
-      <h3 class="text-xl font-semibold">Orqis Studio for Windows</h3>
-      <p class="mt-1 text-sm text-muted">64-bit installer · includes the Orqis engine</p>
+      <h3 class="text-xl font-semibold">Orqis Studio V2</h3>
+      <p class="mt-1 text-sm text-muted">Native Rust &amp; GPUI · Windows, Linux &amp; macOS</p>
     </div>
+    <span
+      class="hidden rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink"
+      data-f="tag-badge"
+    ></span>
   </div>
 
   <div class="border-t border-line p-6 sm:p-7" aria-live="polite">
@@ -30,38 +45,70 @@ const { full = false } = Astro.props;
       <div class="skeleton h-4 w-1/2"></div>
       <div class="skeleton mt-5 h-12 w-56 rounded-xl"></div>
     </div>
-    <span class="state-loading sr-only">Checking GitHub for the latest build…</span>
+    <span class="state-loading sr-only">Checking GitHub for the latest release…</span>
 
     <!-- Ready -->
     <div class="state-ready hidden">
       <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
         <div>
-          <dt class="text-faint">Build</dt>
-          <dd class="mt-0.5 font-mono font-medium" data-f="commit"></dd>
+          <dt class="text-faint">Release</dt>
+          <dd class="mt-0.5 font-mono font-medium" data-f="version"></dd>
         </div>
         <div>
           <dt class="text-faint">Published</dt>
           <dd class="mt-0.5 font-medium" data-f="date"></dd>
         </div>
         <div>
-          <dt class="text-faint">Size</dt>
+          <dt class="text-faint">Selected size</dt>
           <dd class="mt-0.5 font-medium" data-f="size"></dd>
         </div>
       </dl>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
+
+      <!-- OS Tabs -->
+      <div class="mt-5 flex flex-wrap gap-1.5 rounded-xl border border-line bg-surface-2 p-1" role="tablist" aria-label="Operating system">
+        {
+          tabs.map((t) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={t.id === 'windows' ? 'true' : 'false'}
+              data-os-tab={t.id}
+              class="flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink aria-selected:bg-surface aria-selected:text-ink aria-selected:shadow-xs"
+            >
+              <Icon name={t.icon} size={15} />
+              <span>{t.label}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Primary download CTA -->
+      <div class="mt-5 flex flex-wrap items-center gap-3">
         <a class="btn btn-primary min-h-12 px-6 text-base" data-f="download" href={links.releases}>
           <Icon name="download" size={18} />
-          Download installer
+          <span data-f="download-label">Download</span>
         </a>
         <a class="btn btn-secondary min-h-12" data-f="notes" href={links.releases} rel="noopener">
           Release notes
           <Icon name="external" size={15} />
         </a>
       </div>
+
+      <!-- Individual per-format asset list -->
+      <div class="mt-5" data-f="asset-list-wrap">
+        <div class="flex items-center justify-between gap-2 text-xs text-faint">
+          <span data-f="platform-subtitle">Individual direct downloads</span>
+          <a class="link text-xs hidden" data-f="all-sums" href={links.releases} rel="noopener">SHA256SUMS.txt</a>
+        </div>
+        <ul class="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-2/60 text-sm" data-f="asset-list"></ul>
+      </div>
+
       {
         full && (
-          <div class="mt-6 hidden" data-f="sha-row">
-            <p class="text-sm font-medium">SHA-256 checksum</p>
+          <div class="mt-5 hidden" data-f="sha-row">
+            <p class="text-sm font-medium">
+              SHA-256 checksum <span class="font-mono text-xs font-normal text-faint" data-f="sha-file"></span>
+            </p>
             <div class="mt-2 flex items-stretch overflow-hidden rounded-lg border border-line bg-surface-2">
               <code class="min-w-0 flex-1 truncate px-3 py-2.5 font-mono text-[13px]" data-f="sha" />
               <button
@@ -76,48 +123,49 @@ const { full = false } = Astro.props;
           </div>
         )
       }
-      <p class="mt-5 text-[13px] text-muted">
-        Early preview built automatically from the latest source. Expect rough edges.
+
+      <p class="mt-5 flex items-start gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-muted" data-f="platform-note">
+        <Icon name="info" size={16} class="mt-px text-brand" />
+        <span></span>
       </p>
     </div>
 
     <!-- No release yet -->
     <div class="state-empty hidden">
-      <p class="font-semibold">The first installer is on its way</p>
+      <p class="font-semibold">No published release found</p>
       <p class="mt-1.5 text-[15px] text-muted">
-        Windows builds are published to GitHub Releases automatically. Until the first one is out,
-        you can run Orqis from source in a few commands.
+        Check GitHub Releases for Windows, Linux, and macOS builds, or compile Orqis Studio from source.
       </p>
       <div class="mt-5 flex flex-wrap gap-3">
         <a class="btn btn-primary" href="/download#source">
           <Icon name="code" size={17} />
-          Run from source
+          Build from source
         </a>
         <a class="btn btn-secondary" href={links.releases} rel="noopener">
           <GitHubMark size={16} />
-          Watch releases
+          Open Releases
         </a>
       </div>
     </div>
 
     <!-- GitHub unreachable -->
     <div class="state-error hidden">
-      <p class="font-semibold">We couldn't load the latest build</p>
-      <p class="mt-1.5 text-[15px] text-muted">GitHub may be busy. You can get the installer straight from the Releases page.</p>
+      <p class="font-semibold">We couldn't load the latest release</p>
+      <p class="mt-1.5 text-[15px] text-muted">GitHub may be busy. You can grab every individual package straight from the Releases page.</p>
       <div class="mt-5 flex flex-wrap gap-3">
-        <a class="btn btn-primary" href={links.releases} rel="noopener">
+        <a class="btn btn-primary" href={links.latestRelease} rel="noopener">
           <GitHubMark size={16} />
-          Open GitHub Releases
+          Open v2.0.0 Release
         </a>
-        <a class="btn btn-secondary" href="/download#source">Run from source</a>
+        <a class="btn btn-secondary" href="/download#source">Build from source</a>
       </div>
     </div>
 
     <noscript>
-      <a class="btn btn-primary mt-2" href={links.releases}>Get the installer on GitHub Releases</a>
+      <a class="btn btn-primary mt-2" href={links.latestRelease}>Download individual packages on GitHub Releases</a>
     </noscript>
 
-    <p class="mt-5 hidden items-start gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-muted" data-os-note>
+    <p class="mt-4 hidden items-start gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-muted" data-os-note>
       <Icon name="info" size={16} class="mt-px text-brand" />
       <span></span>
     </p>
@@ -139,57 +187,185 @@ const { full = false } = Astro.props;
 </style>
 
 <script>
-  import { getBuilds, formatSize, formatDate, detectOS } from '../scripts/github';
+  import { getBuilds, pickPrimaryAsset, formatSize, formatDate, detectPlatform, type ReleaseBuild } from '../scripts/github';
+  import type { ArchId, PlatformId } from '../config';
 
   const cards = document.querySelectorAll<HTMLElement>('[data-download-card]');
 
-  const osNames = { mac: 'macOS', linux: 'Linux', mobile: 'a phone or tablet', other: 'another system' } as const;
-  const os = detectOS();
+  function renderCard(
+    card: HTMLElement,
+    build: ReleaseBuild,
+    initialOs: PlatformId,
+    arch: ArchId,
+    meta: Record<PlatformId, { label: string; subtitle: string; note: string }>,
+  ) {
+    const set = (k: string, v: string) => {
+      const el = card.querySelector<HTMLElement>(`[data-f="${k}"]`);
+      if (el) el.textContent = v;
+    };
 
-  cards.forEach((card) => {
-    if (os !== 'windows') {
-      const note = card.querySelector<HTMLElement>('[data-os-note]');
-      if (note) {
-        note.querySelector('span')!.textContent =
-          `Orqis Studio runs on 64-bit Windows. You're on ${osNames[os]}, so download it on, or for, a Windows PC.`;
-        note.classList.remove('hidden');
-        note.classList.add('flex');
-      }
+    set('version', build.tag);
+    set('date', formatDate(build.publishedAt));
+
+    const badge = card.querySelector<HTMLElement>('[data-f="tag-badge"]');
+    if (badge) {
+      badge.textContent = build.prerelease ? 'Preview' : build.tag;
+      badge.classList.remove('hidden');
     }
-  });
 
-  getBuilds()
-    .then((builds) => {
+    const notesLink = card.querySelector<HTMLAnchorElement>('[data-f="notes"]');
+    if (notesLink) notesLink.href = build.pageUrl;
+
+    const allSums = card.querySelector<HTMLAnchorElement>('[data-f="all-sums"]');
+    if (allSums && build.checksumsUrl) {
+      allSums.href = build.checksumsUrl;
+      allSums.classList.remove('hidden');
+    }
+
+    let currentSha = '';
+    const copyBtn = card.querySelector<HTMLButtonElement>('[data-copy-sha]');
+    copyBtn?.addEventListener('click', async () => {
+      if (!currentSha) return;
+      const label = copyBtn.querySelector('span')!;
+      try {
+        await navigator.clipboard.writeText(currentSha);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Select to copy';
+      }
+      setTimeout(() => (label.textContent = 'Copy'), 1800);
+    });
+
+    const selectPlatform = (platform: PlatformId) => {
+      card.querySelectorAll<HTMLButtonElement>('[data-os-tab]').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.osTab === platform));
+      });
+
+      const primary = pickPrimaryAsset(build, platform, arch);
+      const list = card.querySelector<HTMLElement>('[data-f="asset-list"]');
+      const sub = card.querySelector<HTMLElement>('[data-f="platform-subtitle"]');
+      const note = card.querySelector<HTMLElement>('[data-f="platform-note"] span');
+      if (sub) sub.textContent = meta[platform].subtitle;
+      if (note) note.textContent = meta[platform].note;
+
+      if (primary) {
+        set('size', formatSize(primary.size));
+        const dl = card.querySelector<HTMLAnchorElement>('[data-f="download"]');
+        const dlLabel = card.querySelector<HTMLElement>('[data-f="download-label"]');
+        if (dl) dl.href = primary.downloadUrl;
+        if (dlLabel) {
+          dlLabel.textContent = `Download ${meta[platform].label} (${primary.arch === 'arm64' ? 'ARM64' : 'x64'} ${primary.format})`;
+        }
+
+        const shaRow = card.querySelector<HTMLElement>('[data-f="sha-row"]');
+        if (shaRow) {
+          if (primary.sha256) {
+            currentSha = primary.sha256;
+            set('sha', primary.sha256);
+            set('sha-file', `(${primary.name})`);
+            shaRow.classList.remove('hidden');
+          } else {
+            currentSha = '';
+            shaRow.classList.add('hidden');
+          }
+        }
+      }
+
+      if (list) {
+        list.innerHTML = '';
+        const items = build.assets.filter((a) => a.platform === platform);
+        for (const a of items) {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+
+          const top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center gap-1.5';
+
+          const fmt = document.createElement('span');
+          fmt.className = 'font-mono text-xs font-semibold text-ink';
+          fmt.textContent = a.format;
+
+          const archBadge = document.createElement('span');
+          archBadge.className = 'rounded bg-surface-3 px-1.5 py-0.5 text-[11px] font-medium text-muted';
+          archBadge.textContent = a.arch === 'arm64' ? 'ARM64' : 'x64';
+
+          const desc = document.createElement('span');
+          desc.className = 'text-xs text-muted';
+          desc.textContent = a.label;
+
+          top.append(fmt, archBadge, desc);
+
+          const fname = document.createElement('div');
+          fname.className = 'mt-0.5 truncate font-mono text-[11px] text-faint';
+          fname.textContent = a.name;
+
+          left.append(top, fname);
+
+          const right = document.createElement('div');
+          right.className = 'flex shrink-0 items-center gap-2.5 text-xs';
+
+          const sz = document.createElement('span');
+          sz.className = 'hidden text-faint sm:inline';
+          sz.textContent = formatSize(a.size);
+
+          if (a.checksumUrl) {
+            const shaLink = document.createElement('a');
+            shaLink.href = a.checksumUrl;
+            shaLink.className = 'text-muted hover:text-ink';
+            shaLink.textContent = '.sha256';
+            shaLink.setAttribute('aria-label', `SHA-256 checksum for ${a.name}`);
+            right.append(shaLink);
+          }
+
+          const dlLink = document.createElement('a');
+          dlLink.href = a.downloadUrl;
+          dlLink.className = 'link font-semibold';
+          dlLink.textContent = 'Download';
+          dlLink.setAttribute('aria-label', `Download ${a.name}`);
+
+          right.append(sz, dlLink);
+          li.append(left, right);
+          list.append(li);
+        }
+      }
+    };
+
+    card.querySelectorAll<HTMLButtonElement>('[data-os-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.osTab as PlatformId;
+        selectPlatform(pid);
+      });
+    });
+
+    selectPlatform(initialOs);
+    card.dataset.state = 'ready';
+  }
+
+  Promise.all([detectPlatform(), getBuilds()])
+    .then(([detected, builds]) => {
       const latest = builds[0];
+      const osTab: PlatformId =
+        detected.os === 'linux' || detected.os === 'macos' ? detected.os : 'windows';
+
       cards.forEach((card) => {
+        if (detected.os === 'mobile') {
+          const note = card.querySelector<HTMLElement>('[data-os-note]');
+          if (note) {
+            note.querySelector('span')!.textContent =
+              'Orqis Studio is a desktop app for Windows, Linux, and macOS (Apple Silicon). Open this page on your computer to install it.';
+            note.classList.remove('hidden');
+            note.classList.add('flex');
+          }
+        }
         if (!latest) {
           card.dataset.state = 'empty';
           return;
         }
-        const set = (k: string, v: string) => {
-          const el = card.querySelector<HTMLElement>(`[data-f="${k}"]`);
-          if (el) el.textContent = v;
-        };
-        set('commit', latest.commit || latest.tag);
-        set('date', formatDate(latest.publishedAt));
-        set('size', formatSize(latest.size));
-        card.querySelector<HTMLAnchorElement>('[data-f="download"]')!.href = latest.downloadUrl;
-        card.querySelector<HTMLAnchorElement>('[data-f="notes"]')!.href = latest.pageUrl;
-        if (latest.sha256) {
-          set('sha', latest.sha256);
-          card.querySelector('[data-f="sha-row"]')?.classList.remove('hidden');
-          card.querySelector('[data-copy-sha]')?.addEventListener('click', async (e) => {
-            const label = (e.currentTarget as HTMLElement).querySelector('span')!;
-            try {
-              await navigator.clipboard.writeText(latest.sha256!);
-              label.textContent = 'Copied';
-            } catch {
-              label.textContent = 'Select to copy';
-            }
-            setTimeout(() => (label.textContent = 'Copy'), 1800);
-          });
-        }
-        card.dataset.state = 'ready';
+        const meta = JSON.parse(card.dataset.platformMeta || '{}');
+        renderCard(card, latest, osTab, detected.arch, meta);
       });
     })
     .catch(() => {

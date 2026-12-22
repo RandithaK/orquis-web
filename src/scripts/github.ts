@@ -1,21 +1,32 @@
 // Reads public release and repository data from the GitHub REST API in the visitor's browser.
-// The site is static, so new installers appear without a rebuild.
+// The site is static, so new cross-platform installers appear without a rebuild.
 // Responses are cached for 10 minutes in sessionStorage to stay well under the
 // unauthenticated rate limit (60 requests per hour per visitor).
 
-import { installer, repo } from '../config';
+import { repo, type ArchId, type PlatformId } from '../config';
 
-export interface Build {
+export interface PackageAsset {
+  name: string;
+  platform: PlatformId;
+  arch: ArchId;
+  format: string;
+  label: string;
+  recommended: boolean;
+  size: number;
+  downloadUrl: string;
+  sha256: string | null;
+  checksumUrl: string | null;
+}
+
+export interface ReleaseBuild {
   tag: string;
   title: string;
   commit: string;
   publishedAt: Date;
   prerelease: boolean;
   pageUrl: string;
-  downloadUrl: string;
-  size: number;
-  sha256: string | null;
-  checksumUrl: string | null;
+  checksumsUrl: string | null;
+  assets: PackageAsset[];
 }
 
 export interface RepoStats {
@@ -66,29 +77,102 @@ interface ApiRelease {
   assets: ApiAsset[];
 }
 
-let buildsPromise: Promise<Build[]> | null = null;
+function classifyAsset(name: string): Omit<PackageAsset, 'name' | 'size' | 'downloadUrl' | 'sha256' | 'checksumUrl'> | null {
+  if (name.endsWith('.sha256') || name === 'SHA256SUMS.txt') return null;
+  const lower = name.toLowerCase();
+  const isArm = /arm64|aarch64/.test(lower);
+  const arch: ArchId = isArm ? 'arm64' : 'x64';
 
-/** Windows builds, newest first. One request per page, shared by every caller. */
-export function getBuilds(): Promise<Build[]> {
+  if (lower.endsWith('.exe')) {
+    return { platform: 'windows', arch, format: '.exe', label: 'NSIS installer', recommended: true };
+  }
+  if (lower.endsWith('.msi')) {
+    return { platform: 'windows', arch, format: '.msi', label: 'WiX installer', recommended: false };
+  }
+  if (lower.endsWith('.zip') && lower.includes('windows')) {
+    return { platform: 'windows', arch, format: '.zip', label: 'Portable zip', recommended: false };
+  }
+  if (lower.endsWith('.deb')) {
+    return { platform: 'linux', arch, format: '.deb', label: 'Debian / Ubuntu', recommended: false };
+  }
+  if (lower.endsWith('.rpm')) {
+    return { platform: 'linux', arch, format: '.rpm', label: 'Fedora / RHEL / openSUSE', recommended: false };
+  }
+  if (lower.endsWith('.appimage')) {
+    return { platform: 'linux', arch, format: '.AppImage', label: 'Portable AppImage', recommended: true };
+  }
+  if (lower.endsWith('.tar.gz') && lower.includes('linux')) {
+    return { platform: 'linux', arch, format: '.tar.gz', label: 'Portable archive', recommended: false };
+  }
+  if (lower.endsWith('.dmg')) {
+    return { platform: 'macos', arch: 'arm64', format: '.dmg', label: 'Disk image', recommended: true };
+  }
+  if (lower.endsWith('.tar.gz') && lower.includes('macos')) {
+    return { platform: 'macos', arch: 'arm64', format: '.tar.gz', label: 'App archive', recommended: false };
+  }
+  return null;
+}
+
+const formatOrder: Record<string, number> = {
+  '.exe': 0,
+  '.msi': 1,
+  '.zip': 2,
+  '.AppImage': 0,
+  '.deb': 1,
+  '.rpm': 2,
+  '.dmg': 0,
+  '.tar.gz': 3,
+};
+
+let buildsPromise: Promise<ReleaseBuild[]> | null = null;
+
+/** Published releases with classified platform packages, newest first. */
+export function getBuilds(): Promise<ReleaseBuild[]> {
   buildsPromise ??= loadBuilds();
   return buildsPromise;
 }
 
-async function loadBuilds(): Promise<Build[]> {
+async function loadBuilds(): Promise<ReleaseBuild[]> {
   const releases = await cached<ApiRelease[]>(
-    'orqis-releases',
+    `orqis-releases-${repo.owner}`,
     `${repo.api}/releases?per_page=30`,
   );
   return releases
     .filter((r) => !r.draft)
     .map((r) => {
-      const exe = r.assets.find((a) => a.name === installer.asset);
-      if (!exe) return null;
-      const sum = r.assets.find((a) => a.name === installer.checksum);
-      const fromTag = r.tag_name.startsWith(installer.tagPrefix)
-        ? r.tag_name.slice(installer.tagPrefix.length)
-        : r.target_commitish;
-      const digest = exe.digest?.startsWith('sha256:') ? exe.digest.slice(7) : null;
+      const byName = new Map(r.assets.map((a) => [a.name, a]));
+      const checksums = byName.get('SHA256SUMS.txt');
+      const assets: PackageAsset[] = [];
+
+      for (const a of r.assets) {
+        const meta = classifyAsset(a.name);
+        if (!meta) continue;
+        const shaAsset = byName.get(`${a.name}.sha256`);
+        const digest = a.digest?.startsWith('sha256:') ? a.digest.slice(7) : null;
+        assets.push({
+          ...meta,
+          name: a.name,
+          size: a.size,
+          downloadUrl: a.browser_download_url,
+          sha256: digest,
+          checksumUrl: shaAsset?.browser_download_url ?? null,
+        });
+      }
+
+      if (!assets.length) return null;
+
+      assets.sort((a, b) => {
+        if (a.platform !== b.platform) return a.platform.localeCompare(b.platform);
+        if (a.arch !== b.arch) return a.arch === 'x64' ? -1 : 1;
+        return (formatOrder[a.format] ?? 9) - (formatOrder[b.format] ?? 9);
+      });
+
+      const fromTag = r.tag_name.startsWith('preview-')
+        ? r.tag_name.slice('preview-'.length)
+        : r.tag_name.startsWith('windows-')
+          ? r.tag_name.slice('windows-'.length)
+          : r.target_commitish;
+
       return {
         tag: r.tag_name,
         title: r.name || r.tag_name,
@@ -96,14 +180,24 @@ async function loadBuilds(): Promise<Build[]> {
         publishedAt: new Date(r.published_at),
         prerelease: r.prerelease,
         pageUrl: r.html_url,
-        downloadUrl: exe.browser_download_url,
-        size: exe.size,
-        sha256: digest,
-        checksumUrl: sum?.browser_download_url ?? null,
-      } satisfies Build;
+        checksumsUrl: checksums?.browser_download_url ?? null,
+        assets,
+      } satisfies ReleaseBuild;
     })
-    .filter((b): b is Build => b !== null)
+    .filter((b): b is ReleaseBuild => b !== null)
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+}
+
+export function pickPrimaryAsset(
+  build: ReleaseBuild,
+  platform: PlatformId,
+  arch: ArchId,
+): PackageAsset | undefined {
+  const onPlatform = build.assets.filter((a) => a.platform === platform);
+  if (!onPlatform.length) return build.assets[0];
+  const exactArch = onPlatform.filter((a) => a.arch === arch);
+  const pool = exactArch.length ? exactArch : onPlatform;
+  return pool.find((a) => a.recommended) ?? pool[0];
 }
 
 export async function getRepoStats(): Promise<RepoStats> {
@@ -113,7 +207,7 @@ export async function getRepoStats(): Promise<RepoStats> {
     open_issues_count: number;
     pushed_at: string;
     license: { spdx_id: string } | null;
-  }>('orqis-repo', repo.api);
+  }>(`orqis-repo-${repo.owner}`, repo.api);
   return {
     stars: r.stargazers_count,
     forks: r.forks_count,
@@ -153,13 +247,31 @@ export function timeAgo(d: Date): string {
 export const compact = (n: number) =>
   new Intl.NumberFormat(undefined, { notation: 'compact' }).format(n);
 
-/** Best guess at the visitor's OS, used only to tailor the download message. */
-export function detectOS(): 'windows' | 'mac' | 'linux' | 'mobile' | 'other' {
-  const nav = navigator as Navigator & { userAgentData?: { platform?: string; mobile?: boolean } };
-  const p = (nav.userAgentData?.platform || navigator.userAgent).toLowerCase();
-  if (nav.userAgentData?.mobile || /android|iphone|ipad|mobile/.test(p)) return 'mobile';
-  if (p.includes('win')) return 'windows';
-  if (p.includes('mac')) return 'mac';
-  if (p.includes('linux') || p.includes('cros')) return 'linux';
-  return 'other';
+/** Best guess at the visitor's OS and CPU architecture for tailoring downloads. */
+export async function detectPlatform(): Promise<{ os: PlatformId | 'mobile' | 'other'; arch: ArchId }> {
+  const nav = navigator as Navigator & {
+    userAgentData?: {
+      platform?: string;
+      mobile?: boolean;
+      getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }>;
+    };
+  };
+  const ua = navigator.userAgent.toLowerCase();
+  const p = (nav.userAgentData?.platform || ua).toLowerCase();
+
+  let arch: ArchId = /aarch64|arm64/.test(ua) ? 'arm64' : 'x64';
+  if (nav.userAgentData?.getHighEntropyValues) {
+    try {
+      const info = await nav.userAgentData.getHighEntropyValues(['architecture']);
+      if (info.architecture && /arm/.test(info.architecture.toLowerCase())) arch = 'arm64';
+    } catch {
+      /* keep UA heuristic */
+    }
+  }
+
+  if (nav.userAgentData?.mobile || /android|iphone|ipad|mobile/.test(p)) return { os: 'mobile', arch };
+  if (p.includes('win')) return { os: 'windows', arch };
+  if (p.includes('mac')) return { os: 'macos', arch: 'arm64' };
+  if (p.includes('linux') || p.includes('cros')) return { os: 'linux', arch };
+  return { os: 'other', arch };
 }

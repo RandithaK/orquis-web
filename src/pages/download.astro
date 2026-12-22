@@ -4,48 +4,52 @@ import DownloadCard from '../components/DownloadCard.astro';
 import Requirements from '../components/Requirements.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import Icon from '../components/Icon.astro';
-import { links, repo, installer } from '../config';
+import { links, repo } from '../config';
 
 const steps = [
   {
     title: 'Install Ollama',
-    body: `Orqis runs models through Ollama. Install it first; Orqis starts its own Ollama server, separate from any you already use.`,
+    body: 'Orqis runs local LLMs through Ollama. Install it first; Orqis starts its own isolated Ollama server on port 11500, separate from any you already use.',
     link: { href: links.ollama, label: 'Get Ollama' },
   },
   {
-    title: 'Run the installer',
-    body: 'Open the installer and follow the steps. It installs for your Windows account, and you can choose the install folder.',
+    title: 'Install Orqis Studio V2',
+    body: 'Pick your OS and architecture in the card above. Every format (.exe, .msi, .zip, .deb, .rpm, .AppImage, .dmg, .tar.gz) is a separate direct download.',
   },
   {
     title: 'Download a model',
-    body: 'Open Orqis Studio and go to Models. Download a model before your first conversation; downloads can be several gigabytes.',
+    body: 'Open Orqis Studio and go to Models. Voice and image engines are already bundled—only model weights download on demand.',
   },
   {
     title: 'Start working',
-    body: 'Start a chat, switch the mode to Agents for bigger tasks, or set up the voice assistant and image generation.',
+    body: 'Chat locally, switch to Agents for multi-step DAG runs, pair your browser extension, or generate images.',
     link: { href: '/guide', label: 'Read the user guide' },
   },
 ];
 
-const verify = `# In the folder where you saved the installer
-Get-FileHash .\\${installer.asset}`;
+const verify = `# Windows (PowerShell)
+Get-FileHash .\\orqis-studio_2.0.0_x64-setup.exe -Algorithm SHA256
 
-const source = `# Get the source
-git clone ${repo.url}.git
+# Linux
+sha256sum --ignore-missing -c SHA256SUMS.txt
+
+# macOS (Apple Silicon)
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt`;
+
+const source = `# Clone the source (dev branch has V2.0.0)
+git clone -b dev ${repo.url}.git
 cd ${repo.name}
 
-# Set up the engine
-python -m venv .venv
-.venv\\Scripts\\python -m pip install -e ".[dev]"
+# Build all workspace binaries (orqis-studio, orqis-engine, orqis-image-worker)
+cargo build --workspace
 
-# Install and start the desktop app
-npm.cmd --prefix apps/desktop ci
-npm.cmd --prefix apps/desktop run dev`;
+# Launch Orqis Studio (embeds orqis-server automatically)
+cargo run -p orqis-app --bin orqis-studio`;
 ---
 
 <Base
-  title="Download for Windows"
-  description="Download Orqis Studio, the free open-source local AI workspace for Windows. Install guide, system requirements, SHA-256 checksums and every build."
+  title="Download for Windows, Linux & macOS"
+  description="Download Orqis Studio V2 (v2.0.0) for Windows (x64/ARM64), Linux (x64/ARM64), and macOS (Apple Silicon). Individual .exe, .msi, .zip, .deb, .rpm, .AppImage, .dmg, and .tar.gz packages with SHA-256 checksums."
 >
   <section class="relative overflow-hidden border-b border-line" aria-labelledby="dl-title">
     <div
@@ -53,7 +57,7 @@ npm.cmd --prefix apps/desktop run dev`;
       aria-hidden="true"
     >
     </div>
-    <div class="container-x relative grid gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+    <div class="container-x relative grid gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
       <div>
         <nav aria-label="Breadcrumb" class="text-sm text-muted">
           <a href="/" class="hover:text-ink">Home</a>
@@ -61,15 +65,16 @@ npm.cmd --prefix apps/desktop run dev`;
           <span aria-current="page">Download</span>
         </nav>
         <h1 id="dl-title" class="mt-5 text-4xl leading-[1.06] font-semibold tracking-[-0.03em] sm:text-5xl">
-          Download Orqis Studio
+          Download Orqis Studio V2
         </h1>
         <p class="lead mt-5 max-w-lg">
-          Free and open source. One installer gives you the desktop app and its engine, with Python
-          included.
+          Free and open source. Built in native Rust &amp; GPUI with embedded engine,
+          <code class="font-mono text-[0.95em]">onnxruntime</code>, and
+          <code class="font-mono text-[0.95em]">sherpa-onnx</code>—no Python installation needed.
         </p>
         <Requirements class="mt-10" />
       </div>
-      <div class="lg:pt-12">
+      <div class="lg:pt-8">
         <DownloadCard full />
       </div>
     </div>
@@ -98,23 +103,41 @@ npm.cmd --prefix apps/desktop run dev`;
         }
       </ol>
 
-      <div class="mt-8 grid gap-4 lg:grid-cols-2">
-        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[15px]">
-          <Icon name="info" size={20} class="mt-0.5 text-brand" />
+      <div class="mt-8 grid gap-4 lg:grid-cols-3">
+        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[14px]">
+          <Icon name="windows" size={18} class="mt-0.5 text-brand" />
           <p class="text-muted">
-            <b class="text-ink">Seeing a Windows SmartScreen prompt?</b> Release installers are signed, but
-            SmartScreen can still warn about a new app while it builds reputation. Check the publisher and
-            verify the checksum before you continue.
+            <b class="text-ink">Windows (unsigned):</b> SmartScreen may show a warning for new unsigned
+            builds. Verify the checksum, then click <b class="text-ink">More info → Run anyway</b>.
           </p>
         </div>
-        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[15px]">
-          <Icon name="house" size={20} class="mt-0.5 text-brand" />
+        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[14px]">
+          <Icon name="apple" size={18} class="mt-0.5 text-brand" />
           <p class="text-muted">
-            <b class="text-ink">Your data is kept.</b> Conversations and models live in{' '}
-            <code class="font-mono text-[13px] text-ink">%APPDATA%\Orqis Studio</code>, so updating or
-            uninstalling the app does not delete them.
+            <b class="text-ink">macOS (unsigned, Apple Silicon):</b> Drag <b class="text-ink">Orqis Studio.app</b>
+            to Applications, then run{' '}
+            <code class="font-mono text-[12px] text-ink">xattr -cr "/Applications/Orqis Studio.app"</code>{' '}
+            once in Terminal.
           </p>
         </div>
+        <div class="flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[14px]">
+          <Icon name="linux" size={18} class="mt-0.5 text-brand" />
+          <p class="text-muted">
+            <b class="text-ink">Linux (x64 &amp; ARM64):</b> Install <code class="font-mono text-[12px] text-ink">.deb</code> /
+            <code class="font-mono text-[12px] text-ink">.rpm</code> or <code class="font-mono text-[12px] text-ink">chmod +x</code>{' '}
+            the AppImage. Needs a Vulkan driver and X11 or Wayland.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 flex gap-3 rounded-xl border border-line bg-surface-2 p-5 text-[15px]">
+        <Icon name="house" size={20} class="mt-0.5 text-brand" />
+        <p class="text-muted">
+          <b class="text-ink">Your data is kept across updates.</b> Conversations, settings, and downloaded models live under{' '}
+          <code class="font-mono text-[13px] text-ink">%LOCALAPPDATA%\Orqis</code> (Windows),{' '}
+          <code class="font-mono text-[13px] text-ink">~/.local/share/Orqis</code> (Linux), or{' '}
+          <code class="font-mono text-[13px] text-ink">~/Library/Application Support/Orqis</code> (macOS).
+        </p>
       </div>
     </div>
   </section>
@@ -124,9 +147,9 @@ npm.cmd --prefix apps/desktop run dev`;
       <div>
         <h2 id="verify-title" class="section-title">Verify your download</h2>
         <p class="lead mt-4">
-          Every release includes a SHA-256 checksum. Run this in PowerShell and compare the result with
-          the checksum shown above, or with the <code class="font-mono text-base">.sha256</code> file on
-          the release page.
+          Every package ships with its own <code class="font-mono text-base">.sha256</code> file plus
+          a combined <code class="font-mono text-base">SHA256SUMS.txt</code> on the release page.
+          Compare your local hash before running an unsigned build.
         </p>
       </div>
       <CodeBlock code={verify} />
@@ -135,15 +158,16 @@ npm.cmd --prefix apps/desktop run dev`;
 
   <section class="py-16 sm:py-20" aria-labelledby="builds-title" data-builds hidden>
     <div class="container-x">
-      <h2 id="builds-title" class="section-title">All builds</h2>
-      <p class="lead mt-4">Preview builds, newest first.</p>
+      <h2 id="builds-title" class="section-title">All releases</h2>
+      <p class="lead mt-4">Stable releases and previews, newest first.</p>
       <div class="mt-8 overflow-x-auto rounded-2xl border border-line bg-surface">
         <table class="w-full min-w-[560px] text-left text-sm">
           <thead class="border-b border-line bg-surface-2 text-faint">
             <tr>
-              <th scope="col" class="px-5 py-3 font-medium">Build</th>
+              <th scope="col" class="px-5 py-3 font-medium">Release</th>
+              <th scope="col" class="px-5 py-3 font-medium">Channel</th>
               <th scope="col" class="px-5 py-3 font-medium">Published</th>
-              <th scope="col" class="px-5 py-3 font-medium">Size</th>
+              <th scope="col" class="px-5 py-3 font-medium">Packages</th>
               <th scope="col" class="px-5 py-3 font-medium"><span class="sr-only">Links</span></th>
             </tr>
           </thead>
@@ -156,15 +180,16 @@ npm.cmd --prefix apps/desktop run dev`;
   <section id="source" class="border-t border-line py-16 sm:py-20" aria-labelledby="source-title">
     <div class="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
       <div>
-        <h2 id="source-title" class="section-title">Run from source</h2>
+        <h2 id="source-title" class="section-title">Build from source</h2>
         <p class="lead mt-4">
-          Prefer to build it yourself, or want to contribute? You need Windows, Python 3.11 or newer,
-          Node.js 22.12 or newer with npm, and <a class="link" href={links.ollama} rel="noopener">Ollama</a>.
+          Prefer to compile it yourself, or want to contribute? You need a stable Rust toolchain,
+          platform graphics headers (Vulkan/X11/Wayland on Linux, MSVC Build Tools on Windows, Xcode
+          CLT on macOS), and <a class="link" href={links.ollama} rel="noopener">Ollama</a>.
         </p>
         <p class="mt-4 text-[15px] text-muted">
-          Studio starts and stops the engine for you. See the{' '}
-          <a class="link" href={links.contributing} rel="noopener">contributing guide</a> for tests and
-          conventions.
+          No Electron or Python engine setup required. See the{' '}
+          <a class="link" href={links.contributing} rel="noopener">contributing guide</a> for tests,
+          3-Tier E2E checks, and conventions.
         </p>
       </div>
       <CodeBlock code={source} />
@@ -173,12 +198,12 @@ npm.cmd --prefix apps/desktop run dev`;
 </Base>
 
 <script>
-  import { getBuilds, formatDate, formatSize } from '../scripts/github';
+  import { getBuilds, formatDate } from '../scripts/github';
 
   getBuilds().then((builds) => {
     const section = document.querySelector<HTMLElement>('[data-builds]');
     const body = document.querySelector('[data-builds-body]');
-    if (!builds || builds.length < 2 || !section || !body) return;
+    if (!builds || builds.length < 1 || !section || !body) return;
 
     for (const [i, b] of builds.slice(0, 15).entries()) {
       const tr = document.createElement('tr');
@@ -188,7 +213,7 @@ npm.cmd --prefix apps/desktop run dev`;
         td.textContent = text;
         return td;
       };
-      const name = cell(b.commit || b.tag, 'font-mono font-medium');
+      const name = cell(b.tag, 'font-mono font-medium');
       if (i === 0) {
         const tag = document.createElement('span');
         tag.className = 'ml-2 rounded-full bg-brand-soft px-2 py-0.5 font-sans text-xs font-semibold text-brand-ink';
@@ -197,18 +222,19 @@ npm.cmd --prefix apps/desktop run dev`;
       }
       const actions = document.createElement('td');
       actions.className = 'px-5 py-3.5 text-right whitespace-nowrap';
-      const dl = document.createElement('a');
-      dl.href = b.downloadUrl;
-      dl.className = 'link';
-      dl.textContent = 'Download';
-      dl.setAttribute('aria-label', `Download build ${b.commit || b.tag}`);
       const notes = document.createElement('a');
       notes.href = b.pageUrl;
-      notes.className = 'ml-4 text-muted hover:text-ink';
-      notes.textContent = 'Notes';
-      notes.setAttribute('aria-label', `Release notes for build ${b.commit || b.tag}`);
-      actions.append(dl, notes);
-      tr.append(name, cell(formatDate(b.publishedAt), 'text-muted'), cell(formatSize(b.size), 'text-muted'), actions);
+      notes.className = 'link font-medium';
+      notes.textContent = 'View packages';
+      notes.setAttribute('aria-label', `View packages for ${b.tag}`);
+      actions.append(notes);
+      tr.append(
+        name,
+        cell(b.prerelease ? 'Preview' : 'Stable', 'text-muted'),
+        cell(formatDate(b.publishedAt), 'text-muted'),
+        cell(`${b.assets.length} files`, 'text-muted'),
+        actions,
+      );
       body.append(tr);
     }
     section.hidden = false;

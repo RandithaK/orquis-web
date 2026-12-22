@@ -12,12 +12,12 @@ const { class: className } = Astro.props;
   <dl class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface text-sm">
     {
       requirements.map((r) => (
-        <div class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-3">
+        <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 px-4 py-3">
           <dt class="text-faint">{r.label}</dt>
           <dd class="font-medium">
             {r.label === 'Runtime' ? (
               <>
-                <a class="link" href={links.ollama} rel="noopener">Ollama</a>, installed separately
+                <a class="link" href={links.ollama} rel="noopener">Ollama</a> (external), or optional <code class="font-mono text-[13px]">llama-server</code>
               </>
             ) : (
               r.value
