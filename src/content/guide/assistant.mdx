@@ -1,7 +1,7 @@
 ---
 title: Use the voice assistant
 nav: Voice assistant
-description: Set up the local voice assistant, talk to it hands-free, connect your browser and let it work in Windows apps.
+description: Set up the local voice assistant, talk to it hands-free, connect your browser, and let it work in desktop apps on Windows, macOS, and Linux.
 section: Use Orqis
 order: 4
 ---
@@ -9,7 +9,7 @@ import Screenshot from '../../components/guide/Screenshot.astro';
 import Callout from '../../components/guide/Callout.astro';
 import Kbd from '../../components/guide/Kbd.astro';
 
-The assistant is a voice you can talk to. It can answer questions, summarise a browser tab, open an app or remember your preferences. Everything runs on your PC: no cloud AI service or API key is used.
+The assistant is a voice you can talk to. It can answer questions, summarize a browser tab, open an app, or remember your preferences. Everything runs locally: no cloud AI service or API key is used, and `sherpa-onnx` speech libraries are bundled inside Orqis Studio V2.
 
 <Screenshot name="assistant" />
 
@@ -18,15 +18,15 @@ The assistant is a voice you can talk to. It can answer questions, summarise a b
 <ol class="steps">
   <li>Open **Assistant** in the sidebar.</li>
   <li>Choose **Set up assistant**.</li>
-  <li>Wait while Orqis downloads speech and vision models, about 4 GB in total. It checks everything before it says the assistant is ready.</li>
+  <li>Wait while Orqis downloads English KWS/VAD/ASR/TTS voice assets and pulls the Qwen3-VL 4B vision model into its private Ollama store. It runs a quick verification check before marking the assistant ready.</li>
 </ol>
 
-The assistant needs Ollama 0.12.7 or newer. It speaks English.
+The assistant needs Ollama 0.12.7 or newer. English is supported first.
 
 ## Talk to it
 
 <ol class="steps">
-  <li>Choose **Start listening**, or press <Kbd keys="Ctrl+Shift+Space" />.</li>
+  <li>Choose **Start listening**, or press <Kbd keys="Ctrl+Shift+Space" /> (<Kbd keys="Cmd+Shift+Space" /> on macOS).</li>
   <li>Say **"Hey Orquis"** (pronounced "hey or-kiss"), then your request.</li>
   <li>Wait for the spoken answer. For the next 30 seconds you can carry on without saying "Hey Orquis" again.</li>
 </ol>
@@ -35,10 +35,10 @@ Other ways to use it:
 
 - **Talk now** starts a request straight away, without the wake phrase.
 - Type a request in the box instead of speaking.
-- To interrupt, just start speaking, choose **Stop action**, or press <Kbd keys="Ctrl+Alt+Backspace" />.
+- To interrupt, just start speaking, choose **Stop action**, or press <Kbd keys="Ctrl+Alt+Backspace" /> (<Kbd keys="Cmd+Alt+Backspace" /> on macOS).
 - **Go to sleep** goes back to waiting for "Hey Orquis". **End session** turns off the microphone.
 
-When you minimise Orqis, a small floating panel keeps showing the conversation.
+A compact `410×390` always-on-top floating overlay tracks the conversation while the main window is minimized.
 
 <Callout type="tip" title="Not hearing you?">
   Watch the input meter while you speak. If it stays flat, choose **End session**, open **Voice & memory**, pick the right **Microphone input**, then start listening again. Headphones help in noisy rooms.
@@ -67,22 +67,28 @@ The assistant can read and use your Chrome or Edge tabs through the Orqis extens
 
 Your browser shows a notice while the assistant controls a tab. To unpair, choose **Revoke connection**.
 
-The extension can't see your cookies or passwords. Browser settings, incognito windows, passwords and other extensions need you to act yourself.
+The extension can't see your cookies or passwords. Browser settings, incognito windows, passwords, and other extensions need you to act yourself.
 
-## Let it work in Windows apps
+## Let it work in desktop apps
 
-The assistant can open apps, press buttons, type into fields and read what's on screen.
+Orqis uses native platform backends to inspect controls, click, type, and capture screenshots:
+
+- **Windows:** Win32 UI Automation (`UIAutomation`) and `App Paths` discovery.
+- **macOS:** Accessibility (`AXUIElement`) and `CGWindowListCreateImage` screenshots (grant Accessibility & Screen Recording permission when prompted).
+- **Linux:** AT-SPI2 / X11 and `.desktop` discovery. On restricted Wayland compositors, global window inspection is blocked and Orqis displays a clear unsupported error.
+
+Safety rules apply everywhere:
 
 - Reading and moving around happen automatically.
-- Sending, buying, deleting, opening documents and running code need your approval. Read the proposed action, then choose **Approve**, or say **"approve"** when it finishes reading it out.
-- Only one task at a time can use the desktop. Shortcuts such as Alt+Tab or Ctrl+Alt+Del are never sent.
+- Sending, buying, deleting, opening documents, and running code require your approval. Read the proposed action, then choose **Approve**, or say **"approve"** when it finishes reading it out.
+- Chrome and Edge windows are routed to the paired extension rather than raw OS clicking, and password fields are excluded.
 
 <Callout type="warning">
-  Voice approval doesn't recognise who is speaking. Anyone nearby who says "approve" during a pending approval can approve it.
+  Voice approval doesn't recognize who is speaking. Anyone nearby who says "approve" during a pending approval can approve it.
 </Callout>
 
 ## What it remembers
 
-The assistant can learn preferences from what you tell it, such as "I prefer short answers". It never learns from web pages, screenshots or passwords.
+The assistant can learn preferences from what you tell it, such as "I prefer short answers". It never learns from web pages, screenshots, or passwords.
 
-In **Voice & memory** you can turn off **Automatically learn preferences**, correct a preference, forget one, or **Forget all preferences**. Microphone audio and screenshots are never saved.
+In **Voice & memory** you can turn off **Automatically learn preferences**, correct a preference, forget one, or **Forget all preferences**. Raw microphone audio and screenshots are never saved.

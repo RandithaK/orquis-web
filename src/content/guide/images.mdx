@@ -1,32 +1,34 @@
 ---
 title: Generate images
 nav: Images
-description: Create pictures from a description on your own graphics card, then reuse the settings you liked.
+description: Create SD and SDXL pictures locally using the bundled Rust ONNX Runtime worker, then reuse the settings you liked.
 section: Use Orqis
 order: 5
 ---
 import Callout from '../../components/guide/Callout.astro';
 
-Orqis can create pictures on your own graphics card. Nothing is sent anywhere.
+Orqis Studio V2 bundles `orqis-image-worker` (Rust + ONNX Runtime + CLIP BPE tokenizers), so image generation runs locally with **no Python venv or PyTorch setup**. Nothing is sent anywhere.
 
-## Set up image generation
+## Hardware acceleration
 
-The first time, Orqis installs what it needs.
+- **Windows:** DirectML (any DirectX 12 GPU)
+- **macOS:** CoreML (Apple Silicon GPU / Neural Engine)
+- **Linux:** CUDA (when available) or CPU fallback
+
+## Download an image model
 
 <ol class="steps">
   <li>Open **Images** in the sidebar.</li>
-  <li>Choose **Set up image generation**. Orqis installs the image runtime (ONNX Runtime with DirectML).</li>
-  <li>Under **Image models**, choose **Download** next to a model. Models can be several gigabytes.</li>
+  <li>Under **Image models**, choose **Download** next to a portable FP16 ONNX model (such as SD-Turbo, Realistic Vision 6 Hyper, DreamShaper 8 Hyper, or DreamShaper XL).</li>
+  <li>Wait for the download to finish. Models are several gigabytes and carry their own licenses.</li>
 </ol>
-
-You need a graphics card that supports DirectX 12.
 
 ## Create an image
 
 <ol class="steps">
   <li>Under **Describe the image**, write what you want to see.</li>
   <li>Optional: under **Avoid**, list things you don't want in the picture.</li>
-  <li>Choose a **Size**.</li>
+  <li>Choose a **Size**, **Steps**, and count.</li>
   <li>Choose **Generate**.</li>
 </ol>
 
@@ -34,7 +36,7 @@ You can also set **Mode** to **Image** in a chat, or ask a chat or agent with **
 
 ## Reuse a picture's settings
 
-Every image remembers the settings that made it, including its **Seed**.
+Every PNG embeds the settings that made it in `tEXt` metadata, including its **Seed**.
 
 - **Use again** fills in the same settings, so you can make small changes.
 - **Copy seed** copies the seed, so you can get the same picture again with the same settings.
@@ -42,7 +44,7 @@ Every image remembers the settings that made it, including its **Seed**.
 
 ## Where images are saved
 
-Images go into the `images` folder of the active project, or a local scratch folder if no project is open. **Show in folder** opens the file in File Explorer. Orqis never overwrites an image; a new one gets a new name.
+Images go into the `images` folder of the active project, or a local scratch folder if no project is open. **Show in folder** opens the file in your system file manager. Orqis never overwrites an image; a new one gets a new name.
 
 <Callout type="note" title="Images and chats share your graphics card">
   While an image is being created, Orqis frees memory by unloading language models. It loads them again when a chat or agent needs them, so the next reply may take a moment longer.

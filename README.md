@@ -1,8 +1,8 @@
 # orquis.org
 
-The website for [Orqis](https://github.com/Orquis-agentic/orqis), the open-source AI workspace
-that runs on your own computer. Built with [Astro](https://astro.build) and
-[Tailwind CSS](https://tailwindcss.com); the output is plain static HTML.
+The website for [Orqis Studio V2](https://github.com/RandithaK/orqis), the open-source native
+Rust & GPUI AI workspace for Windows, Linux, and macOS. Built with [Astro](https://astro.build)
+and [Tailwind CSS](https://tailwindcss.com); the output is plain static HTML.
 
 ## Develop
 
@@ -48,27 +48,17 @@ exact button names in **bold**, and one task per section. Components you can use
 
 ### Update the screenshots
 
-Screenshots come from the real Orqis app, run with its built-in sample data. No engine or models
-are needed, and no personal data can appear. The script refuses to run if an Orqis engine is
-listening on port 8765.
-
-```powershell
-npm.cmd --prefix ..\Orquis\apps\desktop run build   # build the app first
-node scripts\capture-app.cjs ..\Orquis               # writes src/assets/guide and the highlight positions
-node scripts\capture-app.cjs ..\Orquis --probe       # lists each page's text and buttons, to write new shots
-```
-
-Shots and what each one highlights are listed in `scripts/guide-shots.config.cjs`.
-Orchestration, Resources and Settings aren't captured: without an engine those pages
-currently fail to render.
+The existing captures in `src/assets/guide/` are preserved from the V1 UI layout for reference.
+`scripts/capture-app.cjs` targets the archived legacy Electron app (`legacy/apps/desktop`), since
+V2.0.0 runs as a native Rust + GPUI binary without Demo Mode.
 
 ## Downloads
 
-The download card asks the GitHub API for the newest non-draft release that has
-`Orqis-Studio-Windows-x64.exe` attached, which is what the app's Windows release workflow
-publishes. New builds appear on the site without a rebuild. When there is no release yet,
-the card offers "Run from source" and "Watch releases". When GitHub can't be reached,
-it links to the Releases page.
+The download card asks the GitHub API (`RandithaK/orqis`) for the newest non-draft release,
+classifies every individual package across Windows (`x64`/`ARM64`: `.exe`, `.msi`, `.zip`),
+Linux (`x64`/`ARM64`: `.deb`, `.rpm`, `.AppImage`, `.tar.gz`), and macOS Apple Silicon
+(`.dmg`, `.tar.gz`), and pairs each file with its `.sha256` checksum and `SHA256SUMS.txt`.
+New releases appear on the site without a rebuild.
 
 ## Deploy
 

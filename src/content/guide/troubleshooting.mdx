@@ -1,18 +1,19 @@
 ---
 title: Troubleshooting
-description: Fixes for common problems with setup, models, the voice assistant, the browser extension and agent tasks.
+description: Fixes for common problems with setup, unsigned installs, Wayland/Vulkan, models, the voice assistant, and browser pairing.
 section: Help
 order: 1
 ---
 import Callout from '../../components/guide/Callout.astro';
 
-## Orqis shows "Demo data" or "Engine offline"
+## Orqis shows "Engine offline"
 
-Orqis Studio couldn't reach its engine, so it shows sample content.
+Demo Mode was removed in V2.0.0—Orqis Studio embeds its engine directly in-process and shows an **Engine offline** notice if the engine cannot bind or if `ORQIS_NO_BACKEND=1` is set without a running `orqis-engine`.
 
-- Close Orqis Studio completely and open it again. It starts the engine for you.
-- Check that [Ollama](https://ollama.com/download) is installed.
-- If it keeps happening, [report it on GitHub](https://github.com/Orquis-agentic/orqis/issues) and include what you were doing.
+- Close Orqis Studio completely and open it again.
+- Confirm nothing else is occupying port `8765` (or set `ORQIS_BACKEND_PORT`).
+- Check that [Ollama](https://ollama.com/download) is installed for local LLMs.
+- If it keeps happening, [report it on GitHub](https://github.com/RandithaK/orqis/issues) with your OS and logs from `<local_data>/Orqis/data/logs/`.
 
 ## I can't chat: no model is available
 
@@ -25,9 +26,9 @@ Open **Studio**, then **Models**, choose **Discover** and download a model. See 
 - Check **Resources** to see how much graphics memory is in use.
 - The first answer after loading a model is slower. Choose **Load** on the Models page to prepare one in advance.
 
-## Settings says "No NVIDIA GPU detected"
+## Settings says no supported GPU was detected
 
-The default model setup targets NVIDIA graphics cards. On other hardware, try smaller models and expect slower answers. Hardware support varies by device.
+On systems without NVIDIA NVML (or supported telemetry), Orqis still runs using CPU/smaller models or unified memory where supported, though generation may be slower. Hardware support varies by device.
 
 ## The assistant doesn't hear me
 
@@ -43,7 +44,17 @@ If it hears you but misses "Hey Orquis", raise **Wake sensitivity**, or use **Ta
 
 - Pairing codes last two minutes. Choose **Connect browser** again for a new one.
 - Check that the extension is loaded on your browser's extensions page, with Developer mode on.
-- Some pages can't be controlled: browser settings, incognito windows, password pages and other extensions.
+- Some pages can't be controlled: browser settings, incognito windows, password pages, and other extensions.
+
+## Unsigned app warnings (Windows / macOS)
+
+- **macOS:** Drag **Orqis Studio.app** to `/Applications`, then run `xattr -cr "/Applications/Orqis Studio.app"` once in Terminal to clear quarantine.
+- **Windows:** SmartScreen can warn about unsigned builds. Verify the hash against `SHA256SUMS.txt` ([verify your download](/download#verify-title)), then choose **More info → Run anyway**.
+
+## Linux graphics or Wayland issues
+
+- **AppImage or window fails to launch:** Ensure a working Vulkan driver (`mesa-vulkan-drivers` or vendor driver) is installed, and run `chmod +x` on the `.AppImage`.
+- **Desktop control says unsupported on Wayland:** Wayland compositors restrict global window inspection and synthetic input; use an X11 session for OS desktop automation or use the paired browser extension for web tasks.
 
 ## An agent task is stuck
 
@@ -51,12 +62,8 @@ If it hears you but misses "Hey Orquis", raise **Wake sensitivity**, or use **Ta
 - Choose **Stop** to end it. You can reopen it later from **History**.
 - Check that the folder it needs is connected on the **Tools** page, with **Read & write** if it has to change files.
 
-## Windows SmartScreen warns about the installer
-
-New apps can trigger a warning while they build a reputation. Check that the publisher is correct and [verify the checksum](/download#verify-title) before you continue.
-
 ## Still stuck?
 
 <Callout type="tip" title="Ask for help">
-  [Open an issue on GitHub](https://github.com/Orquis-agentic/orqis/issues/new/choose). Say what you did, what you expected and what happened, and include your Windows version and graphics card.
+  [Open an issue on GitHub](https://github.com/RandithaK/orqis/issues/new/choose). Say what you did, what you expected, and what happened, and include your OS, architecture (`x64`/`ARM64`), and GPU.
 </Callout>

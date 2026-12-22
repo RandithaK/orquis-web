@@ -53,7 +53,7 @@ With snapshots on, Orqis keeps a copy of a file before an agent edits or deletes
 ## Running code safely
 
 <Callout type="warning" title="Python is not a security sandbox">
-  Python runs in a separate process with time and output limits, but it can read files and use the network with your Windows account's permissions. Set **Python execution** to **Ask** if you want to review code before it runs.
+  The optional Python tool runs in an on-demand venv (created via `uv` or `python3`) with time and output limits, but it can read files and use the network with your OS user account's permissions. Set **Python execution** to **Ask** if you want to review code before it runs.
 </Callout>
 
 Terminal commands are limited to an allowed list and run in the project folder.

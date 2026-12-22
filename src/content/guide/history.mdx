@@ -27,7 +27,7 @@ import Callout from '../../components/guide/Callout.astro';
 
 ## Change the look
 
-Open **Settings**, then **Appearance**, and choose **Light**, **Dark** or **System** to match Windows.
+Open **Settings**, then **Appearance**, and choose **Light**, **Dark** or **System** to match your operating system.
 
 ## Your data and privacy
 
@@ -35,6 +35,6 @@ Open **Settings**, then **Appearance**, and choose **Light**, **Dark** or **Syst
   Models run on your PC, and conversations, projects and settings are stored on your PC. Orqis collects no usage statistics.
 </Callout>
 
-- Your data lives in `%APPDATA%\Orqis Studio`. Updating or uninstalling the app doesn't delete it.
-- Orqis goes online only when you ask it to: downloading models, setting up the assistant or image runtimes, and tools that use the internet.
-- The Orqis engine only listens on your own computer. It is not meant to be reached from other devices.
+- Your data lives under `Orqis/` (`data/` and `models/`): `%LOCALAPPDATA%\Orqis` on Windows, `~/.local/share/Orqis` on Linux, or `~/Library/Application Support/Orqis` on macOS. Updating or uninstalling the app doesn't delete it.
+- Orqis goes online only when you ask it to: downloading model weights, optional Python sandbox packages, and tools that use the internet.
+- The embedded engine only listens on your own computer (`127.0.0.1`). It is not meant to be reached from other devices.

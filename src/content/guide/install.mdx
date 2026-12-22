@@ -1,51 +1,51 @@
 ---
 title: Install and set up
-description: Install Ollama and Orqis Studio, download your first model and check where your data is kept.
+description: Install Ollama and Orqis Studio V2 on Windows, Linux, or macOS, download your first model, and check where your data is kept.
 section: Get started
 order: 2
 ---
 import Screenshot from '../../components/guide/Screenshot.astro';
 import Callout from '../../components/guide/Callout.astro';
 
-Setting up takes three steps: install Ollama, install Orqis Studio, then download a model. The model download is the slow part, because models are several gigabytes.
+Setting up takes three steps: install Ollama, install Orqis Studio V2, then download a model. Voice (`sherpa-onnx`) and image (`onnxruntime`) engines are bundled inside the installer—no Python installation is required.
 
 ## Before you start
 
 You need:
 
-- A 64-bit Windows PC.
-- An NVIDIA graphics card for the default model setup. Image generation needs a DirectX 12 graphics card.
-- Several gigabytes of free disk space for models.
-- An internet connection while you download Ollama, Orqis and models.
+- **Windows:** 64-bit (`x64`) or `ARM64`.
+- **Linux:** `x86_64` or `aarch64` with a working Vulkan driver and X11 or Wayland.
+- **macOS:** Apple Silicon (`ARM64`) running macOS 14 or newer.
+- Several gigabytes of free disk space for models, plus an internet connection for downloading Ollama, Orqis, and model weights.
 
-Hardware support and speed vary by device. Smaller models run on more computers.
+Hardware support and speed vary by device. Smaller models run comfortably on more computers.
 
 ## Install Ollama
 
-Orqis uses [Ollama](https://ollama.com/download) to run AI models.
+Orqis uses [Ollama](https://ollama.com/download) by default to run AI models (or you can configure an external `llama-server`).
 
 <ol class="steps">
-  <li>Go to [ollama.com/download](https://ollama.com/download) and download Ollama for Windows.</li>
-  <li>Run the Ollama installer and follow its steps.</li>
+  <li>Go to [ollama.com/download](https://ollama.com/download) and install Ollama for Windows, Linux, or macOS.</li>
+  <li>Finish the Ollama installation.</li>
 </ol>
 
 <Callout type="tip">
-  You don't need to start Ollama yourself. Orqis starts its own Ollama server, separate from any Ollama you already use.
+  You don't need to start Ollama yourself. Orqis starts its own isolated Ollama server on port 11500, separate from any Ollama you already use on port 11434.
 </Callout>
 
-## Install Orqis Studio
+## Install Orqis Studio V2
 
-<ol class="steps">
-  <li>Open the [download page](/download) and choose **Download installer**.</li>
-  <li>Open the downloaded `Orqis-Studio-Windows-x64.exe` file.</li>
-  <li>Follow the installer's steps. It installs Orqis for your Windows account, and you can choose the install folder.</li>
-  <li>Open **Orqis Studio** from the Start menu.</li>
-</ol>
+Open the [download page](/download) and pick the individual package for your OS and CPU architecture (no bundled zip of unrelated formats):
 
-The installer includes everything else Orqis needs, including Python.
+- **Windows (`x64` / `ARM64`):** Run the `.exe` (NSIS) or `.msi` (WiX) installer, or extract the portable `.zip`.
+- **Linux (`x64` / `ARM64`):** Install the `.deb` (Debian/Ubuntu) or `.rpm` (Fedora/RHEL/openSUSE), extract the `.tar.gz`, or make the `.AppImage` executable (`chmod +x`) and launch it.
+- **macOS (Apple Silicon, macOS 14+):** Open the `.dmg` (or extract `.tar.gz`) and drag **Orqis Studio.app** to `/Applications`.
 
-<Callout type="note" title="Seeing a Windows SmartScreen warning?">
-  SmartScreen can warn about a new app while it builds a reputation. Before you continue, check that the publisher is correct and [verify the checksum](/download#verify-title).
+<Callout type="note" title="Unsigned builds — first-run notes">
+  V2.0.0 builds are unsigned and verified with per-file `.sha256` checksums and `SHA256SUMS.txt` ([verify your download](/download#verify-title)):
+  - **macOS:** Run `xattr -cr "/Applications/Orqis Studio.app"` once in Terminal to clear Gatekeeper quarantine.
+  - **Windows:** Choose **More info → Run anyway** if SmartScreen prompts.
+  - **Linux:** Ensure a Vulkan driver is installed (`mesa-vulkan-drivers` or vendor driver).
 </Callout>
 
 ## Download your first model
@@ -65,6 +65,12 @@ Read [Models and memory](/guide/models) to learn how Orqis chooses and loads mod
 
 ## Where your data is kept
 
-Conversations, projects, settings and models are stored in `%APPDATA%\Orqis Studio` on your PC. Updating or uninstalling Orqis does not delete them.
+Conversations, projects, settings, and downloaded models live in your user local-data folder under `Orqis/` (`data/` and `models/`):
+
+- **Windows:** `%LOCALAPPDATA%\Orqis`
+- **Linux:** `~/.local/share/Orqis`
+- **macOS:** `~/Library/Application Support/Orqis`
+
+Updating or uninstalling Orqis does not delete your data.
 
 Next: [Chat with local models](/guide/chat).
