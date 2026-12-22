@@ -59,3 +59,11 @@ jobs:
           grep -q 'data-os-tab="macos"' dist/download.html
           grep -q 'RandithaK/orqis' dist/download.html
           echo "All build output checks passed."
+
+      - name: Upload built site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orquis-web-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
