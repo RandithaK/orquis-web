@@ -17,7 +17,7 @@ const { class: className } = Astro.props;
           <dd class="font-medium">
             {r.label === 'Runtime' ? (
               <>
-                <a class="link" href={links.ollama} rel="noopener">Ollama</a> (external), or optional <code class="font-mono text-[13px]">llama-server</code>
+                <a class="link" href={links.ollama} rel="noopener">Ollama</a> (external), or optional <code class="font-mono text-[13px] whitespace-nowrap">llama-server</code>
               </>
             ) : (
               r.value

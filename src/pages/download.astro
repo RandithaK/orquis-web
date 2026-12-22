@@ -53,11 +53,11 @@ cargo run -p orqis-app --bin orqis-studio`;
 >
   <section class="relative overflow-hidden border-b border-line" aria-labelledby="dl-title">
     <div
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_360px_at_80%_0%,rgb(var(--brand)/0.1),transparent_70%)]"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(1200px_520px_at_78%_-5%,rgb(var(--brand)/0.13),transparent_70%)]"
       aria-hidden="true"
     >
     </div>
-    <div class="container-x relative grid gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
+    <div class="container-x relative grid items-start gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] lg:gap-14 lg:py-20">
       <div>
         <nav aria-label="Breadcrumb" class="text-sm text-muted">
           <a href="/" class="hover:text-ink">Home</a>
@@ -68,13 +68,14 @@ cargo run -p orqis-app --bin orqis-studio`;
           Download Orqis Studio V2
         </h1>
         <p class="lead mt-5 max-w-lg">
-          Free and open source. Built in native Rust &amp; GPUI with embedded engine,
-          <code class="font-mono text-[0.95em]">onnxruntime</code>, and
-          <code class="font-mono text-[0.95em]">sherpa-onnx</code>—no Python installation needed.
+          Free and open source. Built in native Rust &amp; GPUI with an embedded engine,{' '}
+          <code class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.88em] text-ink">onnxruntime</code>, and{' '}
+          <code class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.88em] text-ink">sherpa-onnx</code>{' '}
+          — no Python installation needed.
         </p>
-        <Requirements class="mt-10" />
+        <Requirements class="mt-8" />
       </div>
-      <div class="lg:pt-8">
+      <div class="lg:pt-6">
         <DownloadCard full />
       </div>
     </div>
